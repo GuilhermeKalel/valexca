@@ -47,6 +47,23 @@ function extractImageFromGeminiResponse(data) {
   return null;
 }
 
+function getEndpointConfig(provider, model, apiKey) {
+  const encodedModel = encodeURIComponent(model);
+  if (provider === 'vertex') {
+    return {
+      url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodedModel}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      headers: { 'Content-Type': 'application/json' }
+    };
+  }
+  return {
+    url: `https://generativelanguage.googleapis.com/v1beta/models/${encodedModel}:generateContent`,
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey
+    }
+  };
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -74,67 +91,71 @@ module.exports = async function handler(req, res) {
 
     const candidateModels = [
       process.env.GEMINI_IMAGE_MODEL,
-      'gemini-3.1-flash-image',
-      'gemini-nano-banana-2.1',
-      'gemini-2.5-flash-image'
+      'gemini-2.5-flash-image',
+      'gemini-3.1-flash-image-preview',
+      'gemini-2.5-flash-image-preview',
+      'gemini-2.0-flash-preview-image-generation'
     ].filter((m, idx, arr) => Boolean(m) && arr.indexOf(m) === idx);
 
+    const providers = apiKey.startsWith('AQ.') ? ['vertex', 'aistudio'] : ['aistudio', 'vertex'];
     let lastError = 'Não foi possível gerar a imagem com IA.';
 
-    for (const model of candidateModels) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-
-      const payload = {
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              { text: prompt },
-              {
-                inlineData: {
-                  mimeType: mimeType || 'image/jpeg',
-                  data: cleanBase64
-                }
+    const payload = {
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { text: prompt },
+            {
+              inlineData: {
+                mimeType: mimeType || 'image/jpeg',
+                data: cleanBase64
               }
-            ]
-          }
-        ],
-        generationConfig: {
-          responseModalities: ['TEXT', 'IMAGE']
+            }
+          ]
         }
-      };
-
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey
-        },
-        body: JSON.stringify(payload)
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        const msg = (data && data.error && data.error.message) || `Erro HTTP ${response.status}`;
-        lastError = `${model}: ${msg}`;
-        // Se for modelo não encontrado/indisponível, tenta o próximo modelo da lista
-        if (response.status === 404 || response.status === 400 || response.status === 429) {
-          continue;
-        }
-        break;
+      ],
+      generationConfig: {
+        responseModalities: ['TEXT', 'IMAGE']
       }
+    };
 
-      const extracted = extractImageFromGeminiResponse(data);
-      if (extracted) {
-        return res.status(200).json({
-          imageBase64: extracted.imageBase64,
-          mimeType: extracted.mimeType,
-          model
+    for (const provider of providers) {
+      for (const model of candidateModels) {
+        const { url, headers } = getEndpointConfig(provider, model, apiKey);
+
+        const response = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
         });
-      }
 
-      lastError = `${model}: resposta sem imagem gerada.`;
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          const msg = (data && data.error && data.error.message) || `Erro HTTP ${response.status}`;
+          lastError = `${provider}/${model}: ${msg}`;
+          if (response.status === 401 || response.status === 403) {
+            break;
+          }
+          if (response.status === 404 || response.status === 400 || response.status === 429) {
+            continue;
+          }
+          break;
+        }
+
+        const extracted = extractImageFromGeminiResponse(data);
+        if (extracted) {
+          return res.status(200).json({
+            imageBase64: extracted.imageBase64,
+            mimeType: extracted.mimeType,
+            model,
+            provider
+          });
+        }
+
+        lastError = `${provider}/${model}: resposta sem imagem gerada.`;
+      }
     }
 
     return res.status(502).json({
