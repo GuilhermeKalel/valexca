@@ -49,9 +49,15 @@ function extractImageFromGeminiResponse(data) {
 
 function getEndpointConfig(provider, model, apiKey) {
   const encodedModel = encodeURIComponent(model);
-  if (provider === 'vertex') {
+  if (provider === 'vertex-v1') {
     return {
       url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodedModel}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      headers: { 'Content-Type': 'application/json' }
+    };
+  }
+  if (provider === 'vertex-beta') {
+    return {
+      url: `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${encodedModel}:generateContent?key=${encodeURIComponent(apiKey)}`,
       headers: { 'Content-Type': 'application/json' }
     };
   }
@@ -95,77 +101,4 @@ module.exports = async function handler(req, res) {
       'gemini-3.1-flash-image-preview',
       'gemini-2.5-flash-image-preview',
       'gemini-2.0-flash-preview-image-generation'
-    ].filter((m, idx, arr) => Boolean(m) && arr.indexOf(m) === idx);
-
-    const providers = apiKey.startsWith('AQ.') ? ['vertex', 'aistudio'] : ['aistudio', 'vertex'];
-    let lastError = 'Não foi possível gerar a imagem com IA.';
-
-    const payload = {
-      contents: [
-        {
-          role: 'user',
-          parts: [
-            { text: prompt },
-            {
-              inlineData: {
-                mimeType: mimeType || 'image/jpeg',
-                data: cleanBase64
-              }
-            }
-          ]
-        }
-      ],
-      generationConfig: {
-        responseModalities: ['TEXT', 'IMAGE']
-      }
-    };
-
-    for (const provider of providers) {
-      for (const model of candidateModels) {
-        const { url, headers } = getEndpointConfig(provider, model, apiKey);
-
-        const response = await fetch(url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify(payload)
-        });
-
-        const data = await response.json().catch(() => ({}));
-
-        if (!response.ok) {
-          const msg = (data && data.error && data.error.message) || `Erro HTTP ${response.status}`;
-          lastError = `${provider}/${model}: ${msg}`;
-          if (response.status === 401 || response.status === 403) {
-            break;
-          }
-          if (response.status === 404 || response.status === 400 || response.status === 429) {
-            continue;
-          }
-          break;
-        }
-
-        const extracted = extractImageFromGeminiResponse(data);
-        if (extracted) {
-          return res.status(200).json({
-            imageBase64: extracted.imageBase64,
-            mimeType: extracted.mimeType,
-            model,
-            provider
-          });
-        }
-
-        lastError = `${provider}/${model}: resposta sem imagem gerada.`;
-      }
-    }
-
-    return res.status(502).json({
-      error: lastError,
-      code: 'AI_IMAGE_FAILED'
-    });
-  } catch (err) {
-    return res.status(500).json({
-      error: err && err.message ? err.message : 'Erro interno ao processar imagem.',
-      code: 'INTERNAL_ERROR'
-    });
-  }
-};
+    ].filter((m, idx, arr) => Boolean(m) && arr.indexOf(
