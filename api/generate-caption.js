@@ -1,3 +1,20 @@
+function getEndpointConfig(provider, model, apiKey) {
+  const encodedModel = encodeURIComponent(model);
+  if (provider === 'vertex') {
+    return {
+      url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodedModel}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      headers: { 'Content-Type': 'application/json' }
+    };
+  }
+  return {
+    url: `https://generativelanguage.googleapis.com/v1beta/models/${encodedModel}:generateContent`,
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey
+    }
+  };
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -46,55 +63,60 @@ module.exports = async function handler(req, res) {
 
     const candidateModels = [
       process.env.GEMINI_TEXT_MODEL,
-      'gemini-3.5-flash-lite',
-      'gemini-3.8-flash',
-      'gemini-2.5-flash'
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-2.0-flash'
     ].filter((m, idx, arr) => Boolean(m) && arr.indexOf(m) === idx);
 
+    const providers = apiKey.startsWith('AQ.') ? ['vertex', 'aistudio'] : ['aistudio', 'vertex'];
     let lastError = 'Não foi possível gerar a legenda.';
 
-    for (const model of candidateModels) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey
-        },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.8,
-            maxOutputTokens: 450
-          }
-        })
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        const msg = (data && data.error && data.error.message) || `Erro HTTP ${response.status}`;
-        lastError = `${model}: ${msg}`;
-        if (response.status === 404 || response.status === 400 || response.status === 429) {
-          continue;
-        }
-        break;
+    const payload = {
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.8,
+        maxOutputTokens: 450
       }
+    };
 
-      const parts =
-        data &&
-        data.candidates &&
-        data.candidates[0] &&
-        data.candidates[0].content &&
-        data.candidates[0].content.parts;
+    for (const provider of providers) {
+      for (const model of candidateModels) {
+        const { url, headers } = getEndpointConfig(provider, model, apiKey);
 
-      const text = Array.isArray(parts)
-        ? parts.map((p) => p.text || '').join('').trim()
-        : '';
+        const response = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
 
-      if (text) {
-        return res.status(200).json({ caption: text, model });
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          const msg = (data && data.error && data.error.message) || `Erro HTTP ${response.status}`;
+          lastError = `${provider}/${model}: ${msg}`;
+          if (response.status === 401 || response.status === 403) {
+            break;
+          }
+          if (response.status === 404 || response.status === 400 || response.status === 429) {
+            continue;
+          }
+          break;
+        }
+
+        const parts =
+          data &&
+          data.candidates &&
+          data.candidates[0] &&
+          data.candidates[0].content &&
+          data.candidates[0].content.parts;
+
+        const text = Array.isArray(parts)
+          ? parts.map((p) => p.text || '').join('').trim()
+          : '';
+
+        if (text) {
+          return res.status(200).json({ caption: text, model, provider });
+        }
       }
     }
 
