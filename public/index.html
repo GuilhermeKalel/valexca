@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Valeska Studio IA — Criador de Ofertas</title>
   <meta name="theme-color" content="#9B1D56" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -39,7 +41,6 @@
       padding-bottom: 48px;
     }
 
-    /* Decorative subtle blobs */
     .bg-decor {
       position: fixed;
       inset: 0;
@@ -222,7 +223,6 @@
       margin: 0;
     }
 
-    /* Upload Zone */
     .upload-zone {
       position: relative;
       border: 2px dashed var(--pink-accent);
@@ -298,7 +298,6 @@
       display: inline-block;
     }
 
-    /* Form Controls */
     .field {
       margin-bottom: 13px;
     }
@@ -363,7 +362,6 @@
       font-weight: 800;
     }
 
-    /* Pill Selectors */
     .pill-group {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -433,7 +431,6 @@
       grid-column: 1 / -1;
     }
 
-    /* Collapsible store info */
     details.store-details {
       margin-top: 12px;
       background: var(--bg-soft);
@@ -455,7 +452,6 @@
       margin-bottom: 12px;
     }
 
-    /* Primary Action Button */
     .btn-primary {
       width: 100%;
       margin-top: 16px;
@@ -518,7 +514,6 @@
       box-shadow: 0 8px 18px rgba(75, 126, 81, 0.25);
     }
 
-    /* Preview Canvas Container */
     .canvas-stage {
       position: relative;
       background: #F6D8E5;
@@ -628,6 +623,38 @@
     }
     .source-toggle.visible { display: flex; }
 
+    /* Diagnostic error box visible directly on mobile/tablet */
+    .ai-error-box {
+      display: none;
+      margin-top: 12px;
+      background: #FFF1F3;
+      border: 1.5px solid #E16D88;
+      border-radius: 13px;
+      padding: 12px 14px;
+      color: #7A1242;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .ai-error-box.visible { display: block; }
+    .ai-error-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-weight: 800;
+    }
+    .ai-error-detail {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 8px;
+      padding: 8px 10px;
+      word-break: break-word;
+      color: #4A0D29;
+      border: 1px solid rgba(155, 29, 86, 0.18);
+    }
+
     .caption-box {
       width: 100%;
       min-height: 130px;
@@ -673,6 +700,59 @@
       text-overflow: ellipsis;
     }
 
+    /* iPhone / Mobile Save Modal */
+    .save-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 10, 26, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+    .save-modal.open { display: flex; }
+    .save-modal-card {
+      background: var(--white);
+      border-radius: 22px;
+      max-width: 420px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .save-modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--berry-dark);
+      margin: 0 0 6px;
+    }
+    .save-modal-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+      line-height: 1.4;
+    }
+    .save-modal-img {
+      max-width: 100%;
+      max-height: 52vh;
+      width: auto;
+      height: auto;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(62, 18, 38, 0.18);
+      margin-bottom: 14px;
+      -webkit-touch-callout: default;
+      user-select: auto;
+    }
+    .save-modal-actions {
+      display: grid;
+      gap: 9px;
+    }
+
     .toast {
       position: fixed;
       bottom: 22px;
@@ -687,7 +767,7 @@
       box-shadow: 0 10px 26px rgba(62, 18, 38, 0.35);
       opacity: 0;
       transition: all 0.25s ease;
-      z-index: 99;
+      z-index: 140;
       max-width: 90vw;
       text-align: center;
     }
@@ -705,12 +785,9 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
-            <!-- Heart ribbon -->
             <path d="M32 22 C28 11, 14 11, 17 20 C19 25, 27 24, 32 24 C37 24, 45 25, 47 20 C50 11, 36 11, 32 22 Z" stroke="#9B1D56" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <!-- Gift box left/right -->
             <rect x="13" y="25" width="38" height="30" rx="5" fill="#95BD99"/>
             <rect x="13" y="25" width="38" height="10" rx="3" fill="#F284B6"/>
-            <!-- Ribbon vertical -->
             <rect x="27" y="25" width="10" height="30" fill="#9B1D56"/>
           </svg>
         </div>
@@ -732,7 +809,6 @@
     </div>
 
     <div class="grid-main">
-      <!-- LEFT COLUMN: INPUT FORM -->
       <div>
         <section class="card">
           <div class="step-header">
@@ -866,7 +942,6 @@
         </section>
       </div>
 
-      <!-- RIGHT COLUMN: PREVIEW & EXPORT -->
       <div class="preview-sticky">
         <section class="card">
           <div class="step-header">
@@ -886,6 +961,14 @@
           <div class="source-toggle" id="sourceToggleBar">
             <span id="sourceStatusLabel">✨ Cenário gerado com IA aplicado</span>
             <button type="button" class="btn-secondary" id="toggleSourceBtn" style="padding: 6px 10px; font-size: 11px;">Ver Foto Original</button>
+          </div>
+
+          <div class="ai-error-box" id="aiErrorBox">
+            <div class="ai-error-head">
+              <span>⚠️ Motivo do erro da IA:</span>
+              <button type="button" class="btn-secondary" id="copyErrorBtn" style="padding: 4px 9px; font-size: 11px;">📋 Copiar erro</button>
+            </div>
+            <div class="ai-error-detail" id="aiErrorDetail"></div>
           </div>
 
           <div class="controls-bar">
@@ -911,7 +994,7 @@
           </div>
 
           <div class="action-row">
-            <button type="button" class="btn-sage" id="downloadBtn">⬇️ Baixar PNG HD</button>
+            <button type="button" class="btn-sage" id="downloadBtn">⬇️ Salvar Imagem HD</button>
             <button type="button" class="btn-secondary" id="shareBtn">📲 Compartilhar</button>
           </div>
         </section>
@@ -946,6 +1029,22 @@
     </div>
   </main>
 
+  <!-- Modal de salvamento seguro para iPhone / iPad -->
+  <div class="save-modal" id="saveModal" role="dialog" aria-modal="true">
+    <div class="save-modal-card">
+      <h3 class="save-modal-title">📲 Salvar na Galeria do iPhone</h3>
+      <p class="save-modal-hint">
+        Toque em <strong>Salvar na Galeria / Compartilhar</strong> e escolha <em>Salvar Imagem</em> — ou <strong>segure o dedo sobre a foto abaixo</strong> e toque em <em>Salvar em Fotos</em>.
+      </p>
+      <img id="saveModalImg" class="save-modal-img" alt="Arte pronta para salvar" />
+      <div class="save-modal-actions">
+        <button type="button" class="btn-sage" id="modalShareBtn">📲 Salvar na Galeria / Compartilhar</button>
+        <button type="button" class="btn-secondary" id="modalDownloadBtn">⬇️ Salvar nos Arquivos</button>
+        <button type="button" class="btn-secondary" id="modalCloseBtn">Fechar</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -954,6 +1053,9 @@
       '1:1':  { w: 1080, h: 1080 },
       '4:5':  { w: 1080, h: 1350 }
     };
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
     const state = {
       format: '9:16',
@@ -966,7 +1068,10 @@
       useAiImage: false,
       zoom: 100,
       posY: 0,
-      aiConfigured: true
+      aiConfigured: true,
+      preparedFile: null,
+      preparedBlobUrl: null,
+      preparedFilename: 'oferta-valeska.png'
     };
 
     const els = {
@@ -995,6 +1100,9 @@
       sourceToggleBar: document.getElementById('sourceToggleBar'),
       sourceStatusLabel: document.getElementById('sourceStatusLabel'),
       toggleSourceBtn: document.getElementById('toggleSourceBtn'),
+      aiErrorBox: document.getElementById('aiErrorBox'),
+      aiErrorDetail: document.getElementById('aiErrorDetail'),
+      copyErrorBtn: document.getElementById('copyErrorBtn'),
       zoomSlider: document.getElementById('zoomSlider'),
       posYSlider: document.getElementById('posYSlider'),
       zoomVal: document.getElementById('zoomVal'),
@@ -1010,6 +1118,11 @@
       aiStatusDot: document.getElementById('aiStatusDot'),
       aiStatusText: document.getElementById('aiStatusText'),
       configAlert: document.getElementById('configAlert'),
+      saveModal: document.getElementById('saveModal'),
+      saveModalImg: document.getElementById('saveModalImg'),
+      modalShareBtn: document.getElementById('modalShareBtn'),
+      modalDownloadBtn: document.getElementById('modalDownloadBtn'),
+      modalCloseBtn: document.getElementById('modalCloseBtn'),
       toast: document.getElementById('toast')
     };
 
@@ -1019,10 +1132,19 @@
       els.toast.textContent = msg;
       els.toast.classList.add('show');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => els.toast.classList.remove('show'), 3000);
+      showToast._timer = setTimeout(() => els.toast.classList.remove('show'), 3200);
     }
 
-    // Load saved store details
+    function showAiError(msg) {
+      els.aiErrorDetail.textContent = msg;
+      els.aiErrorBox.classList.add('visible');
+    }
+
+    function hideAiError() {
+      els.aiErrorBox.classList.remove('visible');
+      els.aiErrorDetail.textContent = '';
+    }
+
     function loadStoreSettings() {
       try {
         const saved = JSON.parse(localStorage.getItem('valeska_store_settings') || '{}');
@@ -1031,6 +1153,7 @@
         if (saved.whatsapp) els.storeWhatsapp.value = saved.whatsapp;
       } catch (e) {}
     }
+
     function saveStoreSettings() {
       try {
         localStorage.setItem('valeska_store_settings', JSON.stringify({
@@ -1041,7 +1164,6 @@
       } catch (e) {}
     }
 
-    // Brazilian currency mask & parsing
     function formatBRLInput(val) {
       const digits = val.replace(/\D/g, '');
       if (!digits) return '';
@@ -1079,7 +1201,6 @@
       renderCanvas();
     }
 
-    // Compress uploaded photo to max 1024px JPEG so Vercel payload stays small & fast
     function compressImageFile(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1131,6 +1252,7 @@
         state.aiDataUrl = null;
         state.useAiImage = false;
         els.sourceToggleBar.classList.remove('visible');
+        hideAiError();
 
         els.uploadThumb.src = dataUrl;
         els.uploadFilename.textContent = file.name || 'Foto do produto';
@@ -1144,7 +1266,6 @@
       }
     }
 
-    // Helper: draw rounded rect
     function roundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
@@ -1159,7 +1280,6 @@
       ctx.closePath();
     }
 
-    // Helper: wrap text on canvas
     function wrapText(ctx, text, maxWidth, maxLines) {
       const words = text.trim().split(/\s+/);
       const lines = [];
@@ -1178,13 +1298,11 @@
       return lines.slice(0, maxLines);
     }
 
-    // Draw Valeska Logo (gift box + script text)
     function drawValeskaLogo(ctx, cx, topY, scale = 1) {
       ctx.save();
       ctx.translate(cx, topY);
       ctx.scale(scale, scale);
 
-      // Heart bow
       ctx.strokeStyle = '#9B1D56';
       ctx.lineWidth = 4.5;
       ctx.lineCap = 'round';
@@ -1197,7 +1315,6 @@
       ctx.bezierCurveTo(36, -6, 12, -8, 0, 14);
       ctx.stroke();
 
-      // Gift box
       roundRect(ctx, -32, 18, 64, 50, 8);
       ctx.fillStyle = '#95BD99';
       ctx.fill();
@@ -1206,18 +1323,15 @@
       ctx.fillStyle = '#F284B6';
       ctx.fill();
 
-      // Vertical ribbon
       ctx.fillStyle = '#9B1D56';
       ctx.fillRect(-8, 18, 16, 50);
 
-      // Script "Valeska"
       ctx.fillStyle = '#9B1D56';
       ctx.font = '400 76px "Great Vibes", cursive';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       ctx.fillText('Valeska', 0, 74);
 
-      // Subtitle
       ctx.fillStyle = '#7A1242';
       ctx.font = '700 18px "Montserrat", sans-serif';
       ctx.fillText('PERFUMES & MIMOS', 0, 150);
@@ -1225,7 +1339,6 @@
       ctx.restore();
     }
 
-    // Draw Tilted Discount Tag (inspired by screenshot 381.png)
     function drawDiscountTag(ctx, x, y, pct, badgeText, scale = 1) {
       const labelTop = pct > 0 ? `-${pct}%` : 'OFERTA';
       const labelSub = pct > 0 ? 'OFF' : 'ESPECIAL';
@@ -1234,12 +1347,10 @@
       ctx.rotate(-0.18);
       ctx.scale(scale, scale);
 
-      // Tag shadow
       ctx.shadowColor = 'rgba(122, 18, 66, 0.28)';
       ctx.shadowBlur = 18;
       ctx.shadowOffsetY = 8;
 
-      // Tag polygon
       ctx.beginPath();
       ctx.moveTo(-95, -52);
       ctx.lineTo(68, -52);
@@ -1255,13 +1366,11 @@
 
       ctx.shadowColor = 'transparent';
 
-      // Tag hole
       ctx.beginPath();
       ctx.arc(76, 0, 9, 0, Math.PI * 2);
       ctx.fillStyle = '#FDE4EE';
       ctx.fill();
 
-      // Tag text
       ctx.fillStyle = '#FFFFFF';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -1274,9 +1383,7 @@
       ctx.restore();
     }
 
-    // Draw organic corner waves matching screenshot 381.png
     function drawOrganicWaves(ctx, W, H) {
-      // Top-left sage + pink wave
       ctx.save();
       ctx.fillStyle = '#95BD99';
       ctx.beginPath();
@@ -1294,7 +1401,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Bottom-right sage + pink wave
       ctx.fillStyle = '#95BD99';
       ctx.beginPath();
       ctx.moveTo(W, H);
@@ -1313,7 +1419,6 @@
       ctx.restore();
     }
 
-    // Draw image inside rounded box with cover + user zoom/posY
     function drawProductImageBox(ctx, img, x, y, w, h, radius) {
       ctx.save();
       roundRect(ctx, x, y, w, h, radius);
@@ -1346,7 +1451,6 @@
         const dy = y + (h - drawH) / 2 + (state.posY / 100) * h;
         ctx.drawImage(img, dx, dy, drawW, drawH);
       } else {
-        // Placeholder when no image yet
         const grad = ctx.createLinearGradient(x, y, x + w, y + h);
         grad.addColorStop(0, '#FFF5F9');
         grad.addColorStop(1, '#FDE4EE');
@@ -1365,7 +1469,6 @@
 
       ctx.restore();
 
-      // Subtle border
       ctx.save();
       roundRect(ctx, x, y, w, h, radius);
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
@@ -1398,11 +1501,9 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      // Background
       if (state.layout === 'minimalista') {
         ctx.fillStyle = '#FFF7FA';
         ctx.fillRect(0, 0, W, H);
-        // Fine editorial frame
         ctx.strokeStyle = 'rgba(155, 29, 86, 0.28)';
         ctx.lineWidth = 4;
         roundRect(ctx, 28, 28, W - 56, H - 56, 26);
@@ -1417,12 +1518,10 @@
         drawOrganicWaves(ctx, W, H);
       }
 
-      // LAYOUT 1: CLÁSSICO VALESKA
       if (state.layout === 'classico') {
         const logoScale = isSquare ? 0.78 : isStories ? 1.05 : 0.88;
         drawValeskaLogo(ctx, W / 2, isSquare ? 26 : 52, logoScale);
 
-        // Campaign badge pill
         const badgeY = isSquare ? 182 : isStories ? 268 : 216;
         if (badgeText) {
           ctx.save();
@@ -1438,7 +1537,6 @@
           ctx.restore();
         }
 
-        // Photo Box
         const boxX = isSquare ? 120 : 88;
         const boxW = W - boxX * 2;
         const boxY = badgeText ? badgeY + (isSquare ? 62 : 76) : (isSquare ? 190 : 275);
@@ -1446,12 +1544,10 @@
 
         drawProductImageBox(ctx, activeImg, boxX, boxY, boxW, boxH, 36);
 
-        // Discount tag overlapping top-right corner of photo box
         if (pct > 0 || badgeText) {
           drawDiscountTag(ctx, boxX + boxW - 22, boxY + 24, pct, badgeText, isSquare ? 0.85 : 1.02);
         }
 
-        // Product name + Prices card
         const infoTop = boxY + boxH + (isSquare ? 28 : 48);
         ctx.fillStyle = '#7A1242';
         ctx.textAlign = 'center';
@@ -1464,7 +1560,6 @@
 
         const priceBlockY = infoTop + nameLines.length * (isSquare ? 44 : 56) + (isSquare ? 16 : 28);
 
-        // Price container pill
         const pillW = isSquare ? 640 : 760;
         const pillH = isSquare ? 148 : 206;
         const pillX = (W - pillW) / 2;
@@ -1482,14 +1577,12 @@
         ctx.lineWidth = 4;
         ctx.stroke();
 
-        // DE price
         if (origPrice) {
           ctx.fillStyle = '#8C5B70';
           ctx.font = `700 ${isSquare ? 28 : 34}px "Montserrat", sans-serif`;
           const deText = `DE: ${origPrice}`;
           const deY = priceBlockY + (isSquare ? 22 : 30);
           ctx.fillText(deText, W / 2, deY);
-          // Strikethrough
           const deW = ctx.measureText(deText).width;
           ctx.strokeStyle = '#9B1D56';
           ctx.lineWidth = 3.5;
@@ -1499,22 +1592,16 @@
           ctx.stroke();
         }
 
-        // POR price
         ctx.fillStyle = '#9B1D56';
         ctx.font = `900 ${isSquare ? 60 : 82}px "Montserrat", sans-serif`;
         ctx.fillText(`POR ${promoPrice}`, W / 2, priceBlockY + (origPrice ? (isSquare ? 64 : 88) : (isSquare ? 42 : 60)));
 
-        // Footer
         drawFooter(ctx, W, H, handle, address, whatsapp, isSquare);
-      }
-
-      // LAYOUT 2: ETIQUETA DESTAQUE (Editorial full-bleed photo + floating frosted card)
-      else if (state.layout === 'destaque') {
+      } else if (state.layout === 'destaque') {
         const margin = 44;
         const photoH = H - margin * 2;
         drawProductImageBox(ctx, activeImg, margin, margin, W - margin * 2, photoH, 40);
 
-        // Top floating logo pill
         ctx.save();
         roundRect(ctx, W / 2 - 220, 74, 440, 128, 32);
         ctx.fillStyle = 'rgba(255, 245, 249, 0.92)';
@@ -1526,7 +1613,6 @@
           drawDiscountTag(ctx, W - 140, 230, pct, badgeText, 1.0);
         }
 
-        // Bottom floating offer card
         const cardH = isSquare ? 310 : 410;
         const cardY = H - margin - cardH - 22;
         const cardX = margin + 28;
@@ -1540,7 +1626,6 @@
         ctx.fill();
         ctx.restore();
 
-        // Top green ribbon inside card
         if (badgeText) {
           ctx.save();
           ctx.font = '800 22px "Montserrat", sans-serif';
@@ -1581,15 +1666,11 @@
         ctx.font = `900 ${isSquare ? 62 : 80}px "Montserrat", sans-serif`;
         ctx.fillText(`POR ${promoPrice}`, W / 2, py + (origPrice ? 44 : 10));
 
-        // Mini footer inside card
         ctx.fillStyle = '#7C4B62';
         ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
         const fLine = [handle, whatsapp].filter(Boolean).join('  •  ');
         ctx.fillText(fLine, W / 2, cardY + cardH - 46);
-      }
-
-      // LAYOUT 3: MINIMALISTA CHIC
-      else {
+      } else {
         drawValeskaLogo(ctx, W / 2, isSquare ? 42 : 70, isSquare ? 0.72 : 0.92);
 
         const boxX = isSquare ? 160 : 110;
@@ -1676,7 +1757,6 @@
       ctx.restore();
     }
 
-    // Fallback caption if AI is unavailable
     function buildLocalCaption() {
       const name = els.productName.value.trim() || 'Perfume Especial';
       const orig = els.originalPrice.value.trim();
@@ -1719,7 +1799,9 @@
             whatsappNumber: els.storeWhatsapp.value.trim()
           })
         });
-        const data = await res.json();
+        const raw = await res.text();
+        let data = {};
+        try { data = JSON.parse(raw); } catch (e) {}
         if (res.ok && data.caption) {
           els.captionText.value = data.caption;
           return true;
@@ -1729,7 +1811,6 @@
       return false;
     }
 
-    // Main Generate Action
     async function generateArt() {
       if (!state.originalDataUrl) {
         showToast('Envie primeiro a foto do produto no Passo 1 📸');
@@ -1738,8 +1819,8 @@
       }
 
       saveStoreSettings();
+      hideAiError();
 
-      // Instant mode without AI
       if (state.scenario === 'original') {
         state.useAiImage = false;
         els.sourceToggleBar.classList.remove('visible');
@@ -1754,7 +1835,6 @@
         return;
       }
 
-      // AI Studio Generation
       els.generateBtn.disabled = true;
       els.loadingOverlay.classList.add('active');
       els.loadingTitle.textContent = 'Criando estúdio com IA...';
@@ -1775,10 +1855,16 @@
           })
         });
 
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = JSON.parse(rawText);
+        } catch (e) {
+          data = { error: rawText ? rawText.replace(/<[^>]+>/g, ' ').trim().slice(0, 220) : 'Resposta inválida do servidor.' };
+        }
 
         if (!res.ok || !data.imageBase64) {
-          throw new Error(data.error || 'Falha ao gerar cenário com IA.');
+          throw new Error(`HTTP ${res.status}: ${data.error || 'Falha ao gerar cenário com IA.'}`);
         }
 
         const aiUrl = `data:${data.mimeType || 'image/png'};base64,${data.imageBase64}`;
@@ -1790,7 +1876,7 @@
             state.useAiImage = true;
             resolve();
           };
-          img.onerror = reject;
+          img.onerror = () => reject(new Error('Imagem retornada pela IA não pôde ser aberta.'));
           img.src = aiUrl;
         });
 
@@ -1806,7 +1892,8 @@
         els.sourceToggleBar.classList.remove('visible');
         renderCanvas();
         saveToHistory();
-        showToast('IA indisponível no momento — arte montada com a foto original.');
+        showAiError(err && err.message ? err.message : String(err));
+        showToast('Erro na IA — veja o detalhe abaixo da prévia.');
       } finally {
         await captionPromise;
         els.loadingOverlay.classList.remove('active');
@@ -1814,7 +1901,6 @@
       }
     }
 
-    // History ("Artes Criadas Hoje")
     function saveToHistory() {
       try {
         const thumbCanvas = document.createElement('canvas');
@@ -1851,36 +1937,107 @@
           div.title = `${item.name} — ${item.price}`;
           div.innerHTML = `<img src="${item.thumb}" alt="${item.name}" /><span>${item.name}</span>`;
           div.addEventListener('click', () => {
-            const a = document.createElement('a');
-            a.href = item.thumb;
-            a.download = `valeska-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.jpg`;
-            a.click();
+            els.saveModalImg.src = item.thumb;
+            state.preparedFile = null;
+            state.preparedBlobUrl = item.thumb;
+            state.preparedFilename = `valeska-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.jpg`;
+            els.saveModal.classList.add('open');
           });
           els.historyGrid.appendChild(div);
         });
       } catch (e) {}
     }
 
-    // Export & Share
-    function downloadArt() {
+    function getExportFilename() {
       const slug = (els.productName.value.trim() || 'oferta')
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '');
+      return `valeska-${slug || 'oferta'}-${state.format.replace(':', 'x')}.png`;
+    }
+
+    function canvasToBlobAsync() {
+      return new Promise((resolve, reject) => {
+        if (els.canvas.toBlob) {
+          els.canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('Falha ao gerar arquivo PNG.'));
+          }, 'image/png', 1.0);
+        } else {
+          try {
+            const dataUrl = els.canvas.toDataURL('image/png', 1.0);
+            const parts = dataUrl.split(',');
+            const bin = atob(parts[1]);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            resolve(new Blob([arr], { type: 'image/png' }));
+          } catch (e) {
+            reject(e);
+          }
+        }
+      });
+    }
+
+    function triggerBlobDownload(blobUrl, filename) {
       const link = document.createElement('a');
-      link.download = `valeska-${slug}-${state.format.replace(':', 'x')}.png`;
-      link.href = els.canvas.toDataURL('image/png', 1.0);
+      link.href = blobUrl;
+      link.download = filename;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
       link.click();
-      showToast('Arte baixada em alta resolução! 🎉');
+      document.body.removeChild(link);
+    }
+
+    async function prepareExportMedia() {
+      const blob = await canvasToBlobAsync();
+      const filename = getExportFilename();
+      if (state.preparedBlobUrl && state.preparedBlobUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(state.preparedBlobUrl);
+      }
+      state.preparedBlobUrl = URL.createObjectURL(blob);
+      state.preparedFilename = filename;
+      try {
+        state.preparedFile = new File([blob], filename, { type: 'image/png' });
+      } catch (e) {
+        state.preparedFile = null;
+      }
+      return { blob, blobUrl: state.preparedBlobUrl, file: state.preparedFile, filename };
+    }
+
+    async function openSaveModal() {
+      try {
+        const { blobUrl } = await prepareExportMedia();
+        els.saveModalImg.src = blobUrl;
+        els.saveModal.classList.add('open');
+      } catch (err) {
+        showToast('Não foi possível preparar a imagem para salvar.');
+      }
+    }
+
+    async function downloadArt() {
+      try {
+        if (isIOS) {
+          await openSaveModal();
+          return;
+        }
+        const { blobUrl, filename } = await prepareExportMedia();
+        triggerBlobDownload(blobUrl, filename);
+        showToast('Arte baixada em alta resolução! 🎉');
+      } catch (err) {
+        await openSaveModal();
+      }
     }
 
     async function shareArt() {
+      if (isIOS) {
+        await openSaveModal();
+        return;
+      }
       try {
-        const blob = await new Promise((resolve) => els.canvas.toBlob(resolve, 'image/png', 1.0));
-        const file = new File([blob], 'oferta-valeska.png', { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        const { file } = await prepareExportMedia();
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
             files: [file],
             title: 'Valeska Perfumes & Mimos',
@@ -1891,10 +2048,9 @@
       } catch (e) {
         if (e && e.name === 'AbortError') return;
       }
-      downloadArt();
+      await downloadArt();
     }
 
-    // Check Backend Health
     async function checkHealth() {
       try {
         const res = await fetch('/api/health');
@@ -1917,7 +2073,6 @@
       }
     }
 
-    // Event Listeners
     els.photoInput.addEventListener('change', (e) => {
       if (e.target.files && e.target.files[0]) handleFileSelect(e.target.files[0]);
     });
@@ -2011,6 +2166,48 @@
     els.downloadBtn.addEventListener('click', downloadArt);
     els.shareBtn.addEventListener('click', shareArt);
 
+    // Synchronous share inside user gesture for iOS Safari
+    els.modalShareBtn.addEventListener('click', async () => {
+      try {
+        if (state.preparedFile && navigator.share) {
+          await navigator.share({
+            files: [state.preparedFile],
+            title: 'Valeska Perfumes & Mimos'
+          });
+          return;
+        }
+        showToast('Segure o dedo sobre a foto acima e toque em Salvar em Fotos.');
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        showToast('Segure o dedo sobre a foto acima e toque em Salvar em Fotos.');
+      }
+    });
+
+    els.modalDownloadBtn.addEventListener('click', () => {
+      if (state.preparedBlobUrl) {
+        triggerBlobDownload(state.preparedBlobUrl, state.preparedFilename);
+        showToast('Enviado para Downloads/Arquivos!');
+      }
+    });
+
+    els.modalCloseBtn.addEventListener('click', () => {
+      els.saveModal.classList.remove('open');
+    });
+    els.saveModal.addEventListener('click', (e) => {
+      if (e.target === els.saveModal) els.saveModal.classList.remove('open');
+    });
+
+    els.copyErrorBtn.addEventListener('click', async () => {
+      const txt = els.aiErrorDetail.textContent.trim();
+      if (!txt) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('Erro copiado! Cole no chat para corrigirmos.');
+      } catch (e) {
+        showToast('Tire um print da caixa vermelha e envie no chat.');
+      }
+    });
+
     els.copyCaptionBtn.addEventListener('click', async () => {
       const txt = els.captionText.value.trim();
       if (!txt) return showToast('Nenhuma legenda para copiar ainda.');
@@ -2039,7 +2236,6 @@
       showToast('Histórico limpo.');
     });
 
-    // Init
     loadStoreSettings();
     els.captionText.value = buildLocalCaption();
     updateDiscountUI();
