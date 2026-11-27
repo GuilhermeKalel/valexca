@@ -1,0 +1,9 @@
+{
+  "name": "valeska-studio-ia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Criador de artes promocionais com IA para Valeska Perfumes & Mimos",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

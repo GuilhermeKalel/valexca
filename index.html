@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Valeska Studio IA — Criador de Ofertas</title>
+  <meta name="theme-color" content="#9B1D56" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-blush: #FDE4EE;
+      --bg-soft: #FFF5F9;
+      --berry: #9B1D56;
+      --berry-dark: #7A1242;
+      --pink-accent: #F284B6;
+      --sage: #95BD99;
+      --sage-dark: #6E9873;
+      --text-main: #3E1226;
+      --text-muted: #7C4B62;
+      --white: #FFFFFF;
+      --shadow-soft: 0 10px 30px rgba(155, 29, 86, 0.10);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(160deg, var(--bg-soft) 0%, var(--bg-blush) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    /* Decorative subtle blobs */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-decor::before {
+      content: "";
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(242, 132, 182, 0.28) 0%, rgba(242, 132, 182, 0) 70%);
+      top: -90px;
+      right: -80px;
+    }
+    .bg-decor::after {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(149, 189, 153, 0.28) 0%, rgba(149, 189, 153, 0) 70%);
+      bottom: -80px;
+      left: -80px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 245, 249, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(155, 29, 86, 0.12);
+      padding: 12px 18px;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--white);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(155, 29, 86, 0.14);
+      border: 1px solid rgba(242, 132, 182, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 29px;
+      line-height: 0.95;
+      color: var(--berry);
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--white);
+      border: 1px solid rgba(155, 29, 86, 0.16);
+      color: var(--berry-dark);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #95BD99;
+    }
+    .status-dot.warn { background: #E5A000; }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+    }
+
+    .alert-banner {
+      display: none;
+      background: #FFF9E6;
+      border: 1px solid #F2C94C;
+      color: #6B4E00;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .alert-banner.visible { display: block; }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 920px) {
+      .grid-main {
+        grid-template-columns: 440px 1fr;
+      }
+      .preview-sticky {
+        position: sticky;
+        top: 86px;
+      }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(155, 29, 86, 0.11);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--berry);
+      color: var(--white);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--berry-dark);
+      margin: 0;
+    }
+
+    /* Upload Zone */
+    .upload-zone {
+      position: relative;
+      border: 2px dashed var(--pink-accent);
+      background: var(--bg-soft);
+      border-radius: 18px;
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--berry);
+      background: #FFEAF3;
+    }
+    .upload-zone input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .upload-icon {
+      font-size: 32px;
+      margin-bottom: 6px;
+    }
+    .upload-label {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--berry);
+      margin-bottom: 4px;
+    }
+    .upload-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .upload-preview-wrap {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+    }
+    .upload-preview-wrap.active {
+      display: flex;
+    }
+    .upload-thumb {
+      width: 76px;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid var(--pink-accent);
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .upload-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .upload-filename {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--berry-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .upload-change {
+      font-size: 12px;
+      color: var(--berry);
+      font-weight: 700;
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 13px;
+    }
+    .field:last-child {
+      margin-bottom: 0;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .field input[type="text"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(155, 29, 86, 0.22);
+      background: var(--white);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--berry);
+      box-shadow: 0 0 0 3px rgba(155, 29, 86, 0.12);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .discount-preview {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, rgba(149, 189, 153, 0.25), rgba(242, 132, 182, 0.22));
+      border: 1px solid rgba(149, 189, 153, 0.65);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--berry-dark);
+    }
+    .discount-preview.visible { display: flex; }
+    .discount-badge-pill {
+      background: var(--berry);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Pill Selectors */
+    .pill-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .pill-btn {
+      border: 1.5px solid rgba(155, 29, 86, 0.18);
+      background: var(--bg-soft);
+      color: var(--berry-dark);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: center;
+    }
+    .pill-btn span {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.78;
+      margin-top: 2px;
+    }
+    .pill-btn.active {
+      background: var(--berry);
+      color: var(--white);
+      border-color: var(--berry);
+      box-shadow: 0 5px 14px rgba(155, 29, 86, 0.25);
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .scenario-btn {
+      border: 1.5px solid rgba(155, 29, 86, 0.18);
+      background: var(--white);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 10px 11px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s;
+    }
+    .scenario-btn strong {
+      display: block;
+      font-size: 13px;
+      color: var(--berry-dark);
+      margin-bottom: 2px;
+    }
+    .scenario-btn small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+    .scenario-btn.active {
+      background: #FFEAF3;
+      border-color: var(--berry);
+      box-shadow: 0 0 0 2px rgba(155, 29, 86, 0.14);
+    }
+    .scenario-btn.full-span {
+      grid-column: 1 / -1;
+    }
+
+    /* Collapsible store info */
+    details.store-details {
+      margin-top: 12px;
+      background: var(--bg-soft);
+      border: 1px solid rgba(155, 29, 86, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    details.store-details summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--berry);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.store-details[open] summary {
+      margin-bottom: 12px;
+    }
+
+    /* Primary Action Button */
+    .btn-primary {
+      width: 100%;
+      margin-top: 16px;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--berry) 0%, var(--berry-dark) 100%);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 10px 24px rgba(155, 29, 86, 0.30);
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(155, 29, 86, 0.25);
+      background: var(--white);
+      color: var(--berry-dark);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-secondary:hover { background: var(--bg-soft); }
+
+    .btn-sage {
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #5F9665, #4B7E51);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 8px 18px rgba(75, 126, 81, 0.25);
+    }
+
+    /* Preview Canvas Container */
+    .canvas-stage {
+      position: relative;
+      background: #F6D8E5;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+      overflow: hidden;
+    }
+
+    canvas#artCanvas {
+      max-width: 100%;
+      max-height: 600px;
+      width: auto;
+      height: auto;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(62, 18, 38, 0.22);
+      background: var(--bg-soft);
+    }
+
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 245, 249, 0.90);
+      backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 5;
+    }
+    .loading-overlay.active { display: flex; }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 4px solid rgba(155, 29, 86, 0.18);
+      border-top-color: var(--berry);
+      animation: spin 0.9s linear infinite;
+      margin-bottom: 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-title {
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--berry-dark);
+      margin-bottom: 6px;
+    }
+    .loading-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 280px;
+    }
+
+    .controls-bar {
+      margin-top: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      background: var(--bg-soft);
+      padding: 12px;
+      border-radius: 14px;
+    }
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--berry-dark);
+      margin-bottom: 6px;
+    }
+    .slider-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--berry);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .source-toggle {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: #EEF7EF;
+      border: 1px solid rgba(149, 189, 153, 0.8);
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #2D5A33;
+      margin-top: 12px;
+    }
+    .source-toggle.visible { display: flex; }
+
+    .caption-box {
+      width: 100%;
+      min-height: 130px;
+      resize: vertical;
+      font-size: 14px !important;
+      font-weight: 500 !important;
+      line-height: 1.5;
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .history-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(155, 29, 86, 0.16);
+      background: var(--bg-soft);
+      cursor: pointer;
+      aspect-ratio: 3 / 4;
+    }
+    .history-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .history-item span {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(62, 18, 38, 0.78);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--berry-dark);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(62, 18, 38, 0.35);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 99;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-decor"></div>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
+            <!-- Heart ribbon -->
+            <path d="M32 22 C28 11, 14 11, 17 20 C19 25, 27 24, 32 24 C37 24, 45 25, 47 20 C50 11, 36 11, 32 22 Z" stroke="#9B1D56" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <!-- Gift box left/right -->
+            <rect x="13" y="25" width="38" height="30" rx="5" fill="#95BD99"/>
+            <rect x="13" y="25" width="38" height="10" rx="3" fill="#F284B6"/>
+            <!-- Ribbon vertical -->
+            <rect x="27" y="25" width="10" height="30" fill="#9B1D56"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Valeska</h1>
+          <div class="brand-sub">Studio IA • Criador de Ofertas</div>
+        </div>
+      </div>
+      <div class="status-pill" id="aiStatusPill">
+        <span class="status-dot" id="aiStatusDot"></span>
+        <span id="aiStatusText">Verificando IA...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="alert-banner" id="configAlert">
+      <strong>⚠️ Chave da IA pendente na Vercel:</strong> adicione a variável de ambiente <code>GEMINI_API_KEY</code> nas configurações do projeto na Vercel e faça um novo Deploy para ativar os cenários com IA. Enquanto isso, você já pode montar e baixar artes normalmente usando a foto original!
+    </div>
+
+    <div class="grid-main">
+      <!-- LEFT COLUMN: INPUT FORM -->
+      <div>
+        <section class="card">
+          <div class="step-header">
+            <div class="step-num">1</div>
+            <h2 class="step-title">Foto do Produto</h2>
+          </div>
+
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="photoInput" accept="image/*" />
+            <div id="uploadPlaceholder">
+              <div class="upload-icon">📸</div>
+              <div class="upload-label">Toque para escolher ou tirar foto</div>
+              <div class="upload-hint">Envie a foto da prateleira ou do produto — a IA cria o cenário profissional</div>
+            </div>
+            <div class="upload-preview-wrap" id="uploadPreviewWrap">
+              <img id="uploadThumb" class="upload-thumb" alt="Prévia da foto enviada" />
+              <div class="upload-meta">
+                <div class="upload-filename" id="uploadFilename">produto.jpg</div>
+                <div class="upload-hint">Foto pronta para montagem</div>
+                <span class="upload-change">Trocar foto ↻</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="step-header">
+            <div class="step-num">2</div>
+            <h2 class="step-title">Dados da Promoção</h2>
+          </div>
+
+          <div class="field">
+            <label for="productName">Nome do Produto</label>
+            <input type="text" id="productName" placeholder="Ex: Malbec Tradicional 100ml" value="Malbec Tradicional 100ml" />
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="originalPrice">Preço Original (DE)</label>
+              <input type="text" id="originalPrice" inputmode="numeric" placeholder="R$ 219,90" value="R$ 219,90" />
+            </div>
+            <div class="field">
+              <label for="promoPrice">Preço Promo (POR)</label>
+              <input type="text" id="promoPrice" inputmode="numeric" placeholder="R$ 149,90" value="R$ 149,90" />
+            </div>
+          </div>
+
+          <div class="discount-preview" id="discountPreview">
+            <span id="savingsText">Economia de R$ 70,00</span>
+            <span class="discount-badge-pill" id="discountPercentPill">-32% OFF</span>
+          </div>
+
+          <div class="field">
+            <label for="badgeSelect">Selo da Campanha</label>
+            <select id="badgeSelect">
+              <option value="DESCONTOS ESPECIAIS" selected>Descontos Especiais</option>
+              <option value="OFERTA RELÂMPAGO">Oferta Relâmpago</option>
+              <option value="BLACK FRIDAY">Black Friday</option>
+              <option value="ÚLTIMAS UNIDADES">Últimas Unidades</option>
+              <option value="PRESENTE PERFEITO">Presente Perfeito</option>
+              <option value="NOVIDADE NA LOJA">Novidade na Loja</option>
+              <option value="">Sem selo de campanha</option>
+            </select>
+          </div>
+
+          <details class="store-details">
+            <summary>
+              <span>📍 Rodapé da Loja (Endereço / WhatsApp)</span>
+              <span>Editar ▾</span>
+            </summary>
+            <div class="field">
+              <label for="storeHandle">Instagram</label>
+              <input type="text" id="storeHandle" value="@valeskaperfumesmimos" />
+            </div>
+            <div class="field">
+              <label for="storeAddress">Endereço</label>
+              <input type="text" id="storeAddress" value="Rua Laguna, nº 400, Bairro Aeroporto, loja 3, próximo ao Colégio Celebridades" />
+            </div>
+            <div class="field">
+              <label for="storeWhatsapp">WhatsApp (opcional)</label>
+              <input type="text" id="storeWhatsapp" placeholder="Ex: (53) 99999-9999" />
+            </div>
+          </details>
+        </section>
+
+        <section class="card">
+          <div class="step-header">
+            <div class="step-num">3</div>
+            <h2 class="step-title">Formato e Cenário IA</h2>
+          </div>
+
+          <div class="field">
+            <label>Formato da Arte</label>
+            <div class="pill-group" id="formatGroup">
+              <button type="button" class="pill-btn active" data-format="9:16">Stories<span>9:16 • Status</span></button>
+              <button type="button" class="pill-btn" data-format="1:1">Feed<span>1:1 • Quadrado</span></button>
+              <button type="button" class="pill-btn" data-format="4:5">Retrato<span>4:5 • Instagram</span></button>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 14px;">
+            <label>Cenário de Estúdio com IA</label>
+            <div class="scenario-grid" id="scenarioGroup">
+              <button type="button" class="scenario-btn active" data-scenario="valeska">
+                <strong>🌸 Estúdio Valeska</strong>
+                <small>Rosa suave, seda e pétalas da marca</small>
+              </button>
+              <button type="button" class="scenario-btn" data-scenario="marmore">
+                <strong>✨ Mármore & Ouro</strong>
+                <small>Base de mármore branco luxuosa</small>
+              </button>
+              <button type="button" class="scenario-btn" data-scenario="botanico">
+                <strong>🌿 Jardim Sálvia</strong>
+                <small>Folhas verde sálvia e luz natural</small>
+              </button>
+              <button type="button" class="scenario-btn" data-scenario="presente">
+                <strong>🎁 Presentes & Mimos</strong>
+                <small>Fitas de cetim e caixas elegantes</small>
+              </button>
+              <button type="button" class="scenario-btn full-span" data-scenario="original">
+                <strong>⚡ Usar Foto Original (Sem IA)</strong>
+                <small>Montagem instantânea com a moldura oficial da loja</small>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary" id="generateBtn">
+            <span>✨</span>
+            <span id="generateBtnText">Criar Arte com IA</span>
+          </button>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: PREVIEW & EXPORT -->
+      <div class="preview-sticky">
+        <section class="card">
+          <div class="step-header">
+            <div class="step-num">4</div>
+            <h2 class="step-title">Prévia da Arte (Alta Resolução)</h2>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="artCanvas" width="1080" height="1920"></canvas>
+            <div class="loading-overlay" id="loadingOverlay">
+              <div class="spinner"></div>
+              <div class="loading-title" id="loadingTitle">Preparando estúdio IA...</div>
+              <div class="loading-sub" id="loadingSub">Preservando seu produto real e criando um cenário profissional de perfumaria.</div>
+            </div>
+          </div>
+
+          <div class="source-toggle" id="sourceToggleBar">
+            <span id="sourceStatusLabel">✨ Cenário gerado com IA aplicado</span>
+            <button type="button" class="btn-secondary" id="toggleSourceBtn" style="padding: 6px 10px; font-size: 11px;">Ver Foto Original</button>
+          </div>
+
+          <div class="controls-bar">
+            <div>
+              <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase;">Estilo do Layout</label>
+              <div class="pill-group" id="layoutGroup">
+                <button type="button" class="pill-btn active" data-layout="classico">Clássico<span>Valeska</span></button>
+                <button type="button" class="pill-btn" data-layout="destaque">Etiqueta<span>Destaque</span></button>
+                <button type="button" class="pill-btn" data-layout="minimalista">Minimalista<span>Chic</span></button>
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-item">
+                <label><span>Zoom da Foto</span><span id="zoomVal">100%</span></label>
+                <input type="range" id="zoomSlider" min="70" max="170" value="100" />
+              </div>
+              <div class="slider-item">
+                <label><span>Posição Vertical</span><span id="posYVal">0%</span></label>
+                <input type="range" id="posYSlider" min="-40" max="40" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-sage" id="downloadBtn">⬇️ Baixar PNG HD</button>
+            <button type="button" class="btn-secondary" id="shareBtn">📲 Compartilhar</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="step-header">
+            <div class="step-num">5</div>
+            <h2 class="step-title">Legenda Pronta (Instagram / WhatsApp)</h2>
+          </div>
+
+          <div class="field">
+            <textarea id="captionText" class="caption-box" placeholder="A legenda promocional aparecerá aqui automaticamente..."></textarea>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-secondary" id="copyCaptionBtn">📋 Copiar Legenda</button>
+            <button type="button" class="btn-secondary" id="regenCaptionBtn">✨ Nova Legenda IA</button>
+          </div>
+        </section>
+
+        <section class="card" id="historyCard" style="display:none;">
+          <div class="step-header" style="justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="step-num">🖼️</div>
+              <h2 class="step-title">Artes Criadas Hoje</h2>
+            </div>
+            <button type="button" class="btn-secondary" id="clearHistoryBtn" style="padding:6px 10px; font-size:11px;">Limpar</button>
+          </div>
+          <div class="history-grid" id="historyGrid"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FORMAT_SIZES = {
+      '9:16': { w: 1080, h: 1920 },
+      '1:1':  { w: 1080, h: 1080 },
+      '4:5':  { w: 1080, h: 1350 }
+    };
+
+    const state = {
+      format: '9:16',
+      scenario: 'valeska',
+      layout: 'classico',
+      originalImg: null,
+      originalDataUrl: null,
+      aiImg: null,
+      aiDataUrl: null,
+      useAiImage: false,
+      zoom: 100,
+      posY: 0,
+      aiConfigured: true
+    };
+
+    const els = {
+      photoInput: document.getElementById('photoInput'),
+      uploadZone: document.getElementById('uploadZone'),
+      uploadPlaceholder: document.getElementById('uploadPlaceholder'),
+      uploadPreviewWrap: document.getElementById('uploadPreviewWrap'),
+      uploadThumb: document.getElementById('uploadThumb'),
+      uploadFilename: document.getElementById('uploadFilename'),
+      productName: document.getElementById('productName'),
+      originalPrice: document.getElementById('originalPrice'),
+      promoPrice: document.getElementById('promoPrice'),
+      discountPreview: document.getElementById('discountPreview'),
+      savingsText: document.getElementById('savingsText'),
+      discountPercentPill: document.getElementById('discountPercentPill'),
+      badgeSelect: document.getElementById('badgeSelect'),
+      storeHandle: document.getElementById('storeHandle'),
+      storeAddress: document.getElementById('storeAddress'),
+      storeWhatsapp: document.getElementById('storeWhatsapp'),
+      generateBtn: document.getElementById('generateBtn'),
+      generateBtnText: document.getElementById('generateBtnText'),
+      canvas: document.getElementById('artCanvas'),
+      loadingOverlay: document.getElementById('loadingOverlay'),
+      loadingTitle: document.getElementById('loadingTitle'),
+      loadingSub: document.getElementById('loadingSub'),
+      sourceToggleBar: document.getElementById('sourceToggleBar'),
+      sourceStatusLabel: document.getElementById('sourceStatusLabel'),
+      toggleSourceBtn: document.getElementById('toggleSourceBtn'),
+      zoomSlider: document.getElementById('zoomSlider'),
+      posYSlider: document.getElementById('posYSlider'),
+      zoomVal: document.getElementById('zoomVal'),
+      posYVal: document.getElementById('posYVal'),
+      downloadBtn: document.getElementById('downloadBtn'),
+      shareBtn: document.getElementById('shareBtn'),
+      captionText: document.getElementById('captionText'),
+      copyCaptionBtn: document.getElementById('copyCaptionBtn'),
+      regenCaptionBtn: document.getElementById('regenCaptionBtn'),
+      historyCard: document.getElementById('historyCard'),
+      historyGrid: document.getElementById('historyGrid'),
+      clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+      aiStatusDot: document.getElementById('aiStatusDot'),
+      aiStatusText: document.getElementById('aiStatusText'),
+      configAlert: document.getElementById('configAlert'),
+      toast: document.getElementById('toast')
+    };
+
+    const ctx = els.canvas.getContext('2d');
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => els.toast.classList.remove('show'), 3000);
+    }
+
+    // Load saved store details
+    function loadStoreSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('valeska_store_settings') || '{}');
+        if (saved.handle) els.storeHandle.value = saved.handle;
+        if (saved.address) els.storeAddress.value = saved.address;
+        if (saved.whatsapp) els.storeWhatsapp.value = saved.whatsapp;
+      } catch (e) {}
+    }
+    function saveStoreSettings() {
+      try {
+        localStorage.setItem('valeska_store_settings', JSON.stringify({
+          handle: els.storeHandle.value.trim(),
+          address: els.storeAddress.value.trim(),
+          whatsapp: els.storeWhatsapp.value.trim()
+        }));
+      } catch (e) {}
+    }
+
+    // Brazilian currency mask & parsing
+    function formatBRLInput(val) {
+      const digits = val.replace(/\D/g, '');
+      if (!digits) return '';
+      const num = parseInt(digits, 10) / 100;
+      return 'R$ ' + num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function parseBRL(str) {
+      if (!str) return 0;
+      const clean = str.replace(/[^\d,]/g, '').replace(',', '.');
+      const num = parseFloat(clean);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function getDiscountInfo() {
+      const orig = parseBRL(els.originalPrice.value);
+      const promo = parseBRL(els.promoPrice.value);
+      if (orig > 0 && promo > 0 && orig > promo) {
+        const pct = Math.round(((orig - promo) / orig) * 100);
+        const diff = orig - promo;
+        return { orig, promo, pct, diff };
+      }
+      return { orig, promo, pct: 0, diff: 0 };
+    }
+
+    function updateDiscountUI() {
+      const { pct, diff } = getDiscountInfo();
+      if (pct > 0) {
+        els.discountPreview.classList.add('visible');
+        els.savingsText.textContent = 'Economia de R$ ' + diff.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        els.discountPercentPill.textContent = `-${pct}% OFF`;
+      } else {
+        els.discountPreview.classList.remove('visible');
+      }
+      renderCanvas();
+    }
+
+    // Compress uploaded photo to max 1024px JPEG so Vercel payload stays small & fast
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Erro ao ler imagem.'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Formato de imagem inválido.'));
+          img.onload = () => {
+            const maxDim = 1024;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const tmp = document.createElement('canvas');
+            tmp.width = w;
+            tmp.height = h;
+            const tctx = tmp.getContext('2d');
+            tctx.fillStyle = '#FFFFFF';
+            tctx.fillRect(0, 0, w, h);
+            tctx.drawImage(img, 0, 0, w, h);
+            const compressedDataUrl = tmp.toDataURL('image/jpeg', 0.86);
+            const finalImg = new Image();
+            finalImg.onload = () => resolve({ img: finalImg, dataUrl: compressedDataUrl });
+            finalImg.src = compressedDataUrl;
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFileSelect(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('Escolha um arquivo de imagem válido.');
+        return;
+      }
+      try {
+        const { img, dataUrl } = await compressImageFile(file);
+        state.originalImg = img;
+        state.originalDataUrl = dataUrl;
+        state.aiImg = null;
+        state.aiDataUrl = null;
+        state.useAiImage = false;
+        els.sourceToggleBar.classList.remove('visible');
+
+        els.uploadThumb.src = dataUrl;
+        els.uploadFilename.textContent = file.name || 'Foto do produto';
+        els.uploadPlaceholder.style.display = 'none';
+        els.uploadPreviewWrap.classList.add('active');
+
+        renderCanvas();
+        showToast('Foto carregada! Agora clique em Criar Arte com IA.');
+      } catch (err) {
+        showToast(err.message || 'Erro ao carregar foto.');
+      }
+    }
+
+    // Helper: draw rounded rect
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // Helper: wrap text on canvas
+    function wrapText(ctx, text, maxWidth, maxLines) {
+      const words = text.trim().split(/\s+/);
+      const lines = [];
+      let current = '';
+      for (const word of words) {
+        const test = current ? current + ' ' + word : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+          if (lines.length === maxLines - 1) break;
+        }
+      }
+      if (current) lines.push(current);
+      return lines.slice(0, maxLines);
+    }
+
+    // Draw Valeska Logo (gift box + script text)
+    function drawValeskaLogo(ctx, cx, topY, scale = 1) {
+      ctx.save();
+      ctx.translate(cx, topY);
+      ctx.scale(scale, scale);
+
+      // Heart bow
+      ctx.strokeStyle = '#9B1D56';
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 14);
+      ctx.bezierCurveTo(-12, -8, -36, -6, -26, 10);
+      ctx.bezierCurveTo(-20, 18, -6, 16, 0, 16);
+      ctx.bezierCurveTo(6, 16, 20, 18, 26, 10);
+      ctx.bezierCurveTo(36, -6, 12, -8, 0, 14);
+      ctx.stroke();
+
+      // Gift box
+      roundRect(ctx, -32, 18, 64, 50, 8);
+      ctx.fillStyle = '#95BD99';
+      ctx.fill();
+
+      roundRect(ctx, -34, 18, 68, 17, 6);
+      ctx.fillStyle = '#F284B6';
+      ctx.fill();
+
+      // Vertical ribbon
+      ctx.fillStyle = '#9B1D56';
+      ctx.fillRect(-8, 18, 16, 50);
+
+      // Script "Valeska"
+      ctx.fillStyle = '#9B1D56';
+      ctx.font = '400 76px "Great Vibes", cursive';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('Valeska', 0, 74);
+
+      // Subtitle
+      ctx.fillStyle = '#7A1242';
+      ctx.font = '700 18px "Montserrat", sans-serif';
+      ctx.fillText('PERFUMES & MIMOS', 0, 150);
+
+      ctx.restore();
+    }
+
+    // Draw Tilted Discount Tag (inspired by screenshot 381.png)
+    function drawDiscountTag(ctx, x, y, pct, badgeText, scale = 1) {
+      const labelTop = pct > 0 ? `-${pct}%` : 'OFERTA';
+      const labelSub = pct > 0 ? 'OFF' : 'ESPECIAL';
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-0.18);
+      ctx.scale(scale, scale);
+
+      // Tag shadow
+      ctx.shadowColor = 'rgba(122, 18, 66, 0.28)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 8;
+
+      // Tag polygon
+      ctx.beginPath();
+      ctx.moveTo(-95, -52);
+      ctx.lineTo(68, -52);
+      ctx.lineTo(106, 0);
+      ctx.lineTo(68, 52);
+      ctx.lineTo(-95, 52);
+      ctx.quadraticCurveTo(-108, 52, -108, 39);
+      ctx.lineTo(-108, -39);
+      ctx.quadraticCurveTo(-108, -52, -95, -52);
+      ctx.closePath();
+      ctx.fillStyle = '#9B1D56';
+      ctx.fill();
+
+      ctx.shadowColor = 'transparent';
+
+      // Tag hole
+      ctx.beginPath();
+      ctx.arc(76, 0, 9, 0, Math.PI * 2);
+      ctx.fillStyle = '#FDE4EE';
+      ctx.fill();
+
+      // Tag text
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 44px "Montserrat", sans-serif';
+      ctx.fillText(labelTop, -18, -10);
+      ctx.font = '700 20px "Montserrat", sans-serif';
+      ctx.fillStyle = '#FDE4EE';
+      ctx.fillText(labelSub, -18, 25);
+
+      ctx.restore();
+    }
+
+    // Draw organic corner waves matching screenshot 381.png
+    function drawOrganicWaves(ctx, W, H) {
+      // Top-left sage + pink wave
+      ctx.save();
+      ctx.fillStyle = '#95BD99';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(W * 0.36, 0);
+      ctx.bezierCurveTo(W * 0.28, H * 0.08, W * 0.12, H * 0.09, 0, H * 0.13);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#9B1D56';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(W * 0.24, 0);
+      ctx.bezierCurveTo(W * 0.16, H * 0.04, W * 0.08, H * 0.05, 0, H * 0.08);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bottom-right sage + pink wave
+      ctx.fillStyle = '#95BD99';
+      ctx.beginPath();
+      ctx.moveTo(W, H);
+      ctx.lineTo(W * 0.62, H);
+      ctx.bezierCurveTo(W * 0.72, H * 0.92, W * 0.86, H * 0.90, W, H * 0.85);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#F284B6';
+      ctx.beginPath();
+      ctx.moveTo(W, H);
+      ctx.lineTo(W * 0.78, H);
+      ctx.bezierCurveTo(W * 0.86, H * 0.95, W * 0.93, H * 0.94, W, H * 0.90);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Draw image inside rounded box with cover + user zoom/posY
+    function drawProductImageBox(ctx, img, x, y, w, h, radius) {
+      ctx.save();
+      roundRect(ctx, x, y, w, h, radius);
+      ctx.save();
+      ctx.shadowColor = 'rgba(122, 18, 66, 0.18)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 14;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.restore();
+
+      ctx.clip();
+
+      if (img) {
+        const imgRatio = img.width / img.height;
+        const boxRatio = w / h;
+        let drawW, drawH;
+        if (imgRatio > boxRatio) {
+          drawH = h;
+          drawW = h * imgRatio;
+        } else {
+          drawW = w;
+          drawH = w / imgRatio;
+        }
+        const zoomFactor = state.zoom / 100;
+        drawW *= zoomFactor;
+        drawH *= zoomFactor;
+
+        const dx = x + (w - drawW) / 2;
+        const dy = y + (h - drawH) / 2 + (state.posY / 100) * h;
+        ctx.drawImage(img, dx, dy, drawW, drawH);
+      } else {
+        // Placeholder when no image yet
+        const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+        grad.addColorStop(0, '#FFF5F9');
+        grad.addColorStop(1, '#FDE4EE');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, w, h);
+
+        ctx.fillStyle = '#9B1D56';
+        ctx.font = '700 34px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('📸 Envie a foto do produto', x + w / 2, y + h / 2 - 22);
+        ctx.fillStyle = '#7C4B62';
+        ctx.font = '500 24px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Ela aparecerá aqui em alta definição', x + w / 2, y + h / 2 + 28);
+      }
+
+      ctx.restore();
+
+      // Subtle border
+      ctx.save();
+      roundRect(ctx, x, y, w, h, radius);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.lineWidth = 8;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderCanvas() {
+      const size = FORMAT_SIZES[state.format];
+      const W = size.w;
+      const H = size.h;
+      if (els.canvas.width !== W || els.canvas.height !== H) {
+        els.canvas.width = W;
+        els.canvas.height = H;
+      }
+
+      const activeImg = (state.useAiImage && state.aiImg) ? state.aiImg : state.originalImg;
+      const productName = els.productName.value.trim() || 'Perfume Especial';
+      const origPrice = els.originalPrice.value.trim();
+      const promoPrice = els.promoPrice.value.trim() || 'R$ 149,90';
+      const { pct } = getDiscountInfo();
+      const badgeText = els.badgeSelect.value;
+      const handle = els.storeHandle.value.trim();
+      const address = els.storeAddress.value.trim();
+      const whatsapp = els.storeWhatsapp.value.trim();
+
+      const isStories = state.format === '9:16';
+      const isSquare = state.format === '1:1';
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Background
+      if (state.layout === 'minimalista') {
+        ctx.fillStyle = '#FFF7FA';
+        ctx.fillRect(0, 0, W, H);
+        // Fine editorial frame
+        ctx.strokeStyle = 'rgba(155, 29, 86, 0.28)';
+        ctx.lineWidth = 4;
+        roundRect(ctx, 28, 28, W - 56, H - 56, 26);
+        ctx.stroke();
+      } else {
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, '#FFF5F9');
+        bgGrad.addColorStop(0.55, '#FDE4EE');
+        bgGrad.addColorStop(1, '#FAD4E5');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+        drawOrganicWaves(ctx, W, H);
+      }
+
+      // LAYOUT 1: CLÁSSICO VALESKA
+      if (state.layout === 'classico') {
+        const logoScale = isSquare ? 0.78 : isStories ? 1.05 : 0.88;
+        drawValeskaLogo(ctx, W / 2, isSquare ? 26 : 52, logoScale);
+
+        // Campaign badge pill
+        const badgeY = isSquare ? 182 : isStories ? 268 : 216;
+        if (badgeText) {
+          ctx.save();
+          ctx.font = '800 24px "Montserrat", sans-serif';
+          const tw = ctx.measureText(badgeText).width + 58;
+          roundRect(ctx, (W - tw) / 2, badgeY, tw, 48, 24);
+          ctx.fillStyle = '#9B1D56';
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badgeText, W / 2, badgeY + 25);
+          ctx.restore();
+        }
+
+        // Photo Box
+        const boxX = isSquare ? 120 : 88;
+        const boxW = W - boxX * 2;
+        const boxY = badgeText ? badgeY + (isSquare ? 62 : 76) : (isSquare ? 190 : 275);
+        const boxH = isSquare ? 440 : isStories ? 860 : 570;
+
+        drawProductImageBox(ctx, activeImg, boxX, boxY, boxW, boxH, 36);
+
+        // Discount tag overlapping top-right corner of photo box
+        if (pct > 0 || badgeText) {
+          drawDiscountTag(ctx, boxX + boxW - 22, boxY + 24, pct, badgeText, isSquare ? 0.85 : 1.02);
+        }
+
+        // Product name + Prices card
+        const infoTop = boxY + boxH + (isSquare ? 28 : 48);
+        ctx.fillStyle = '#7A1242';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.font = `800 ${isSquare ? 38 : 48}px "Montserrat", sans-serif`;
+        const nameLines = wrapText(ctx, productName.toUpperCase(), W - 120, 2);
+        nameLines.forEach((line, idx) => {
+          ctx.fillText(line, W / 2, infoTop + idx * (isSquare ? 44 : 56));
+        });
+
+        const priceBlockY = infoTop + nameLines.length * (isSquare ? 44 : 56) + (isSquare ? 16 : 28);
+
+        // Price container pill
+        const pillW = isSquare ? 640 : 760;
+        const pillH = isSquare ? 148 : 206;
+        const pillX = (W - pillW) / 2;
+        ctx.save();
+        ctx.shadowColor = 'rgba(155, 29, 86, 0.16)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 10;
+        roundRect(ctx, pillX, priceBlockY, pillW, pillH, 28);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.restore();
+
+        roundRect(ctx, pillX, priceBlockY, pillW, pillH, 28);
+        ctx.strokeStyle = '#F284B6';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // DE price
+        if (origPrice) {
+          ctx.fillStyle = '#8C5B70';
+          ctx.font = `700 ${isSquare ? 28 : 34}px "Montserrat", sans-serif`;
+          const deText = `DE: ${origPrice}`;
+          const deY = priceBlockY + (isSquare ? 22 : 30);
+          ctx.fillText(deText, W / 2, deY);
+          // Strikethrough
+          const deW = ctx.measureText(deText).width;
+          ctx.strokeStyle = '#9B1D56';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(W / 2 - deW / 2 - 4, deY + (isSquare ? 16 : 19));
+          ctx.lineTo(W / 2 + deW / 2 + 4, deY + (isSquare ? 16 : 19));
+          ctx.stroke();
+        }
+
+        // POR price
+        ctx.fillStyle = '#9B1D56';
+        ctx.font = `900 ${isSquare ? 60 : 82}px "Montserrat", sans-serif`;
+        ctx.fillText(`POR ${promoPrice}`, W / 2, priceBlockY + (origPrice ? (isSquare ? 64 : 88) : (isSquare ? 42 : 60)));
+
+        // Footer
+        drawFooter(ctx, W, H, handle, address, whatsapp, isSquare);
+      }
+
+      // LAYOUT 2: ETIQUETA DESTAQUE (Editorial full-bleed photo + floating frosted card)
+      else if (state.layout === 'destaque') {
+        const margin = 44;
+        const photoH = H - margin * 2;
+        drawProductImageBox(ctx, activeImg, margin, margin, W - margin * 2, photoH, 40);
+
+        // Top floating logo pill
+        ctx.save();
+        roundRect(ctx, W / 2 - 220, 74, 440, 128, 32);
+        ctx.fillStyle = 'rgba(255, 245, 249, 0.92)';
+        ctx.fill();
+        ctx.restore();
+        drawValeskaLogo(ctx, W / 2, 82, 0.62);
+
+        if (pct > 0 || badgeText) {
+          drawDiscountTag(ctx, W - 140, 230, pct, badgeText, 1.0);
+        }
+
+        // Bottom floating offer card
+        const cardH = isSquare ? 310 : 410;
+        const cardY = H - margin - cardH - 22;
+        const cardX = margin + 28;
+        const cardW = W - (cardX * 2);
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(62, 18, 38, 0.25)';
+        ctx.shadowBlur = 32;
+        roundRect(ctx, cardX, cardY, cardW, cardH, 32);
+        ctx.fillStyle = 'rgba(255, 245, 249, 0.95)';
+        ctx.fill();
+        ctx.restore();
+
+        // Top green ribbon inside card
+        if (badgeText) {
+          ctx.save();
+          ctx.font = '800 22px "Montserrat", sans-serif';
+          const tw = ctx.measureText(badgeText).width + 48;
+          roundRect(ctx, W / 2 - tw / 2, cardY - 22, tw, 44, 22);
+          ctx.fillStyle = '#95BD99';
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badgeText, W / 2, cardY);
+          ctx.restore();
+        }
+
+        ctx.fillStyle = '#7A1242';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.font = `800 ${isSquare ? 36 : 44}px "Montserrat", sans-serif`;
+        const lines = wrapText(ctx, productName.toUpperCase(), cardW - 60, 2);
+        lines.forEach((line, i) => ctx.fillText(line, W / 2, cardY + 38 + i * 48));
+
+        const py = cardY + 46 + lines.length * 48 + 10;
+        if (origPrice) {
+          ctx.fillStyle = '#8C5B70';
+          ctx.font = `700 ${isSquare ? 26 : 32}px "Montserrat", sans-serif`;
+          const deT = `DE: ${origPrice}`;
+          ctx.fillText(deT, W / 2, py);
+          const deW = ctx.measureText(deT).width;
+          ctx.strokeStyle = '#9B1D56';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(W / 2 - deW / 2, py + 16);
+          ctx.lineTo(W / 2 + deW / 2, py + 16);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#9B1D56';
+        ctx.font = `900 ${isSquare ? 62 : 80}px "Montserrat", sans-serif`;
+        ctx.fillText(`POR ${promoPrice}`, W / 2, py + (origPrice ? 44 : 10));
+
+        // Mini footer inside card
+        ctx.fillStyle = '#7C4B62';
+        ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+        const fLine = [handle, whatsapp].filter(Boolean).join('  •  ');
+        ctx.fillText(fLine, W / 2, cardY + cardH - 46);
+      }
+
+      // LAYOUT 3: MINIMALISTA CHIC
+      else {
+        drawValeskaLogo(ctx, W / 2, isSquare ? 42 : 70, isSquare ? 0.72 : 0.92);
+
+        const boxX = isSquare ? 160 : 110;
+        const boxW = W - boxX * 2;
+        const boxY = isSquare ? 196 : isStories ? 290 : 240;
+        const boxH = isSquare ? 440 : isStories ? 880 : 570;
+
+        drawProductImageBox(ctx, activeImg, boxX, boxY, boxW, boxH, 24);
+
+        if (pct > 0) {
+          ctx.save();
+          roundRect(ctx, boxX + 22, boxY + 22, 166, 54, 27);
+          ctx.fillStyle = '#9B1D56';
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 26px "Montserrat", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`-${pct}% OFF`, boxX + 105, boxY + 50);
+          ctx.restore();
+        }
+
+        const yStart = boxY + boxH + (isSquare ? 30 : 54);
+        if (badgeText) {
+          ctx.fillStyle = '#6E9873';
+          ctx.font = '800 22px "Montserrat", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`✦  ${badgeText}  ✦`, W / 2, yStart);
+        }
+
+        const nameY = badgeText ? yStart + 38 : yStart;
+        ctx.fillStyle = '#3E1226';
+        ctx.font = `800 ${isSquare ? 38 : 48}px "Montserrat", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const lines = wrapText(ctx, productName, W - 140, 2);
+        lines.forEach((l, i) => ctx.fillText(l, W / 2, nameY + i * 52));
+
+        const priceY = nameY + lines.length * 52 + (isSquare ? 18 : 30);
+        if (origPrice) {
+          ctx.fillStyle = '#9A6C80';
+          ctx.font = `600 ${isSquare ? 28 : 34}px "Montserrat", sans-serif`;
+          const deT = `De ${origPrice}`;
+          ctx.fillText(deT, W / 2, priceY);
+          const deW = ctx.measureText(deT).width;
+          ctx.strokeStyle = '#9A6C80';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(W / 2 - deW / 2, priceY + 18);
+          ctx.lineTo(W / 2 + deW / 2, priceY + 18);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#9B1D56';
+        ctx.font = `900 ${isSquare ? 64 : 86}px "Montserrat", sans-serif`;
+        ctx.fillText(promoPrice, W / 2, priceY + (origPrice ? 48 : 8));
+
+        drawFooter(ctx, W, H, handle, address, whatsapp, isSquare);
+      }
+    }
+
+    function drawFooter(ctx, W, H, handle, address, whatsapp, isSquare) {
+      const bottomY = H - (isSquare ? 52 : 84);
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+
+      const topFooter = [handle, whatsapp ? `WhatsApp: ${whatsapp}` : ''].filter(Boolean).join('   •   ');
+      if (topFooter) {
+        ctx.fillStyle = '#9B1D56';
+        ctx.font = `800 ${isSquare ? 22 : 26}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillText(topFooter, W / 2, bottomY - (address ? 34 : 0));
+      }
+
+      if (address) {
+        ctx.fillStyle = '#6D3C53';
+        ctx.font = `600 ${isSquare ? 19 : 22}px "Plus Jakarta Sans", sans-serif`;
+        const addrLines = wrapText(ctx, `📍 ${address}`, W - 120, 2);
+        addrLines.forEach((line, i) => {
+          ctx.fillText(line, W / 2, bottomY + i * 26);
+        });
+      }
+      ctx.restore();
+    }
+
+    // Fallback caption if AI is unavailable
+    function buildLocalCaption() {
+      const name = els.productName.value.trim() || 'Perfume Especial';
+      const orig = els.originalPrice.value.trim();
+      const promo = els.promoPrice.value.trim();
+      const { pct } = getDiscountInfo();
+      const badge = els.badgeSelect.value;
+      const handle = els.storeHandle.value.trim() || '@valeskaperfumesmimos';
+      const addr = els.storeAddress.value.trim();
+      const wpp = els.storeWhatsapp.value.trim();
+
+      return [
+        `✨ ${badge ? badge + ' na Valeska!' : 'Oferta imperdível na Valeska!'} 🌸`,
+        ``,
+        `💖 ${name}`,
+        orig ? `❌ De: ${orig}` : '',
+        promo ? `🔥 Por apenas: ${promo}${pct > 0 ? ` (-${pct}% OFF!)` : ''}` : '',
+        ``,
+        `Garanta o seu antes que acabe! Chama a gente no Direct ou venha nos visitar:`,
+        addr ? `📍 ${addr}` : '',
+        wpp ? `📲 WhatsApp: ${wpp}` : '',
+        ``,
+        `${handle} #ValeskaPerfumesEMimos #Perfumaria #Promocao #Presentes`
+      ].filter((line, i, arr) => !(line === '' && arr[i - 1] === '')).join('\n');
+    }
+
+    async function requestAICaption() {
+      const { pct } = getDiscountInfo();
+      try {
+        const res = await fetch('/api/generate-caption', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            productName: els.productName.value.trim(),
+            originalPrice: els.originalPrice.value.trim(),
+            promoPrice: els.promoPrice.value.trim(),
+            discountPercent: pct,
+            badgeText: els.badgeSelect.value,
+            storeAddress: els.storeAddress.value.trim(),
+            instagramHandle: els.storeHandle.value.trim(),
+            whatsappNumber: els.storeWhatsapp.value.trim()
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.caption) {
+          els.captionText.value = data.caption;
+          return true;
+        }
+      } catch (e) {}
+      els.captionText.value = buildLocalCaption();
+      return false;
+    }
+
+    // Main Generate Action
+    async function generateArt() {
+      if (!state.originalDataUrl) {
+        showToast('Envie primeiro a foto do produto no Passo 1 📸');
+        els.uploadZone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      saveStoreSettings();
+
+      // Instant mode without AI
+      if (state.scenario === 'original') {
+        state.useAiImage = false;
+        els.sourceToggleBar.classList.remove('visible');
+        renderCanvas();
+        if (state.aiConfigured) {
+          requestAICaption();
+        } else {
+          els.captionText.value = buildLocalCaption();
+        }
+        saveToHistory();
+        showToast('Arte pronta com a foto original!');
+        return;
+      }
+
+      // AI Studio Generation
+      els.generateBtn.disabled = true;
+      els.loadingOverlay.classList.add('active');
+      els.loadingTitle.textContent = 'Criando estúdio com IA...';
+      els.loadingSub.textContent = 'Preservando o rótulo original do produto e montando o cenário da Valeska.';
+
+      const captionPromise = requestAICaption();
+
+      try {
+        const res = await fetch('/api/generate-image', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            imageBase64: state.originalDataUrl,
+            mimeType: 'image/jpeg',
+            productName: els.productName.value.trim(),
+            scenario: state.scenario,
+            format: state.format
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.imageBase64) {
+          throw new Error(data.error || 'Falha ao gerar cenário com IA.');
+        }
+
+        const aiUrl = `data:${data.mimeType || 'image/png'};base64,${data.imageBase64}`;
+        await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            state.aiImg = img;
+            state.aiDataUrl = aiUrl;
+            state.useAiImage = true;
+            resolve();
+          };
+          img.onerror = reject;
+          img.src = aiUrl;
+        });
+
+        els.sourceToggleBar.classList.add('visible');
+        els.sourceStatusLabel.textContent = '✨ Cenário gerado com IA aplicado';
+        els.toggleSourceBtn.textContent = 'Ver Foto Original';
+        renderCanvas();
+        saveToHistory();
+        showToast('✨ Arte com IA criada com sucesso!');
+      } catch (err) {
+        console.warn('Fallback para foto original:', err);
+        state.useAiImage = false;
+        els.sourceToggleBar.classList.remove('visible');
+        renderCanvas();
+        saveToHistory();
+        showToast('IA indisponível no momento — arte montada com a foto original.');
+      } finally {
+        await captionPromise;
+        els.loadingOverlay.classList.remove('active');
+        els.generateBtn.disabled = false;
+      }
+    }
+
+    // History ("Artes Criadas Hoje")
+    function saveToHistory() {
+      try {
+        const thumbCanvas = document.createElement('canvas');
+        const ratio = els.canvas.width / els.canvas.height;
+        thumbCanvas.width = 240;
+        thumbCanvas.height = Math.round(240 / ratio);
+        thumbCanvas.getContext('2d').drawImage(els.canvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+        const thumbUrl = thumbCanvas.toDataURL('image/jpeg', 0.72);
+
+        const list = JSON.parse(localStorage.getItem('valeska_history') || '[]');
+        list.unshift({
+          id: Date.now(),
+          name: els.productName.value.trim() || 'Oferta',
+          price: els.promoPrice.value.trim(),
+          thumb: thumbUrl
+        });
+        localStorage.setItem('valeska_history', JSON.stringify(list.slice(0, 8)));
+        renderHistory();
+      } catch (e) {}
+    }
+
+    function renderHistory() {
+      try {
+        const list = JSON.parse(localStorage.getItem('valeska_history') || '[]');
+        if (!list.length) {
+          els.historyCard.style.display = 'none';
+          return;
+        }
+        els.historyCard.style.display = 'block';
+        els.historyGrid.innerHTML = '';
+        list.forEach((item) => {
+          const div = document.createElement('div');
+          div.className = 'history-item';
+          div.title = `${item.name} — ${item.price}`;
+          div.innerHTML = `<img src="${item.thumb}" alt="${item.name}" /><span>${item.name}</span>`;
+          div.addEventListener('click', () => {
+            const a = document.createElement('a');
+            a.href = item.thumb;
+            a.download = `valeska-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.jpg`;
+            a.click();
+          });
+          els.historyGrid.appendChild(div);
+        });
+      } catch (e) {}
+    }
+
+    // Export & Share
+    function downloadArt() {
+      const slug = (els.productName.value.trim() || 'oferta')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      const link = document.createElement('a');
+      link.download = `valeska-${slug}-${state.format.replace(':', 'x')}.png`;
+      link.href = els.canvas.toDataURL('image/png', 1.0);
+      link.click();
+      showToast('Arte baixada em alta resolução! 🎉');
+    }
+
+    async function shareArt() {
+      try {
+        const blob = await new Promise((resolve) => els.canvas.toBlob(resolve, 'image/png', 1.0));
+        const file = new File([blob], 'oferta-valeska.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'Valeska Perfumes & Mimos',
+            text: els.captionText.value || ''
+          });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      downloadArt();
+    }
+
+    // Check Backend Health
+    async function checkHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        if (data && data.configured) {
+          state.aiConfigured = true;
+          els.aiStatusDot.classList.remove('warn');
+          els.aiStatusText.textContent = 'IA Conectada';
+          els.configAlert.classList.remove('visible');
+        } else {
+          state.aiConfigured = false;
+          els.aiStatusDot.classList.add('warn');
+          els.aiStatusText.textContent = 'Falta API Key';
+          els.configAlert.classList.add('visible');
+        }
+      } catch (e) {
+        state.aiConfigured = false;
+        els.aiStatusDot.classList.add('warn');
+        els.aiStatusText.textContent = 'Modo Local';
+      }
+    }
+
+    // Event Listeners
+    els.photoInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) handleFileSelect(e.target.files[0]);
+    });
+
+    ['dragenter', 'dragover'].forEach((evt) => {
+      els.uploadZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        els.uploadZone.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evt) => {
+      els.uploadZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        els.uploadZone.classList.remove('dragover');
+      });
+    });
+    els.uploadZone.addEventListener('drop', (e) => {
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFileSelect(e.dataTransfer.files[0]);
+      }
+    });
+
+    [els.originalPrice, els.promoPrice].forEach((input) => {
+      input.addEventListener('input', (e) => {
+        e.target.value = formatBRLInput(e.target.value);
+        updateDiscountUI();
+      });
+    });
+
+    [els.productName, els.badgeSelect, els.storeHandle, els.storeAddress, els.storeWhatsapp].forEach((el) => {
+      el.addEventListener('input', () => {
+        saveStoreSettings();
+        renderCanvas();
+      });
+      el.addEventListener('change', () => {
+        saveStoreSettings();
+        renderCanvas();
+      });
+    });
+
+    document.querySelectorAll('#formatGroup .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#formatGroup .pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.format = btn.dataset.format;
+        renderCanvas();
+      });
+    });
+
+    document.querySelectorAll('#scenarioGroup .scenario-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#scenarioGroup .scenario-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.scenario = btn.dataset.scenario;
+        els.generateBtnText.textContent = state.scenario === 'original' ? 'Montar Arte Agora' : 'Criar Arte com IA';
+      });
+    });
+
+    document.querySelectorAll('#layoutGroup .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#layoutGroup .pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.layout = btn.dataset.layout;
+        renderCanvas();
+      });
+    });
+
+    els.zoomSlider.addEventListener('input', (e) => {
+      state.zoom = parseInt(e.target.value, 10);
+      els.zoomVal.textContent = state.zoom + '%';
+      renderCanvas();
+    });
+
+    els.posYSlider.addEventListener('input', (e) => {
+      state.posY = parseInt(e.target.value, 10);
+      els.posYVal.textContent = state.posY + '%';
+      renderCanvas();
+    });
+
+    els.toggleSourceBtn.addEventListener('click', () => {
+      if (!state.aiImg) return;
+      state.useAiImage = !state.useAiImage;
+      els.sourceStatusLabel.textContent = state.useAiImage
+        ? '✨ Cenário gerado com IA aplicado'
+        : '📷 Exibindo foto original';
+      els.toggleSourceBtn.textContent = state.useAiImage ? 'Ver Foto Original' : 'Usar Foto IA';
+      renderCanvas();
+    });
+
+    els.generateBtn.addEventListener('click', generateArt);
+    els.downloadBtn.addEventListener('click', downloadArt);
+    els.shareBtn.addEventListener('click', shareArt);
+
+    els.copyCaptionBtn.addEventListener('click', async () => {
+      const txt = els.captionText.value.trim();
+      if (!txt) return showToast('Nenhuma legenda para copiar ainda.');
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('Legenda copiada! Cole no Instagram ou WhatsApp 📋');
+      } catch (e) {
+        els.captionText.select();
+        document.execCommand('copy');
+        showToast('Legenda copiada! 📋');
+      }
+    });
+
+    els.regenCaptionBtn.addEventListener('click', async () => {
+      els.regenCaptionBtn.disabled = true;
+      els.regenCaptionBtn.textContent = 'Gerando...';
+      await requestAICaption();
+      els.regenCaptionBtn.disabled = false;
+      els.regenCaptionBtn.textContent = '✨ Nova Legenda IA';
+      showToast('Nova legenda gerada!');
+    });
+
+    els.clearHistoryBtn.addEventListener('click', () => {
+      localStorage.removeItem('valeska_history');
+      renderHistory();
+      showToast('Histórico limpo.');
+    });
+
+    // Init
+    loadStoreSettings();
+    els.captionText.value = buildLocalCaption();
+    updateDiscountUI();
+    renderHistory();
+    checkHealth();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => renderCanvas());
+    }
+  </script>
+</body>
+</html>
